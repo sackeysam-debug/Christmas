@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang=”en”>
+<head>
+  <meta charset=”UTF-8” />
+  <meta name=”viewport” content=”width=device-width, initial-scale=1.0” />
+  <title>Christmas Gift Clicker</title>
+  <style>
+•	{ box-sizing: border-box; margin: 0; padding: 0; }
+
+    Body {
+      Min-height: 100vh;
+      Font-family: system-ui, -apple-system, sans-serif;
+      Color: #fff;
+      Display: flex;
+      Flex-direction: column;
+      Align-items: center;
+      Justify-content: center;
+      Overflow: hidden;
+      Background: linear-gradient(to bottom, #0b1d3a 0%, #143354 55%, #1b4332 100%);
+      Position: relative;
+      Text-align: center;
+      Padding: 1rem;
+    }
+
+    /* Simple stylized Christmas tree background */
+    .scene {
+      Position: fixed;
+      Inset: 0;
+      Pointer-events: none;
+      Display: flex;
+      Align-items: flex-end;
+      Justify-content: center;
+      Opacity: 0.45;
+      z-index: 0;
+    }
+
+    .tree {
+      Position: relative;
+      Width: 0;
+      Height: 0;
+      Margin-bottom: 40px;
+    }
+
+    .tier {
+      Position: absolute;
+      Left: 50%;
+      Transform: translateX(-50%);
+      Width: 0;
+      Height: 0;
+      Border-style: solid;
+      Border-color: transparent transparent #1b5e20 transparent;
+    }
+
+    .tier1 { bottom: 260px; border-width: 0 70px 110px 70px; }
+    .tier2 { bottom: 180px; border-width: 0 110px 150px 110px; border-bottom-color: #164f1a; }
+    .tier3 { bottom: 80px; border-width: 0 155px 190px 155px; border-bottom-color: #124015; }
+
+    .trunk {
+      Position: absolute;
+      Bottom: 0;
+      Left: 50%;
+      Transform: translateX(-50%);
+      Width: 48px;
+      Height: 85px;
+      Background: #4e342e;
+      Border-radius: 4px;
+    }
+
+    .star {
+      Position: absolute;
+      Bottom: 355px;
+      Left: 50%;
+      Transform: translateX(-50%);
+      Font-size: 2.5rem;
+      Filter: drop-shadow(0 0 12px #ffd700);
+    }
+
+    /* Main UI Card */
+    .card {
+      Position: relative;
+      z-index: 2;
+      background: rgba(11, 29, 58, 0.72);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 20px;
+      padding: 2rem 2.25rem;
+      max-width: 380px;
+      width: 100%;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    H1 {
+      Font-size: 1.75rem;
+      Margin-bottom: 0.5rem;
+    }
+
+    .count-box {
+      Margin: 1.25rem 0;
+      Padding: 0.85rem;
+      Background: rgba(255, 255, 255, 0.1);
+      Border-radius: 12px;
+      Font-size: 1.1rem;
+    }
+
+    .count-number {
+      Font-size: 2rem;
+      Font-weight: 800;
+      Color: #ffd166;
+      Display: block;
+    }
+
+    .gift-btn {
+      Width: 100%;
+      Padding: 0.95rem 1.2rem;
+      Font-size: 1.1rem;
+      Font-weight: 700;
+      Color: #fff;
+      Background: linear-gradient(135deg, #d62828, #b5171e);
+      Border: none;
+      Border-radius: 12px;
+      Cursor: pointer;
+      Transition: transform 0.12s ease, box-shadow 0.15s ease;
+      Box-shadow: 0 6px 18px rgba(214, 40, 40, 0.45);
+    }
+
+    .gift-btn:hover { transform: translateY(-2px); }
+    .gift-btn:active { transform: scale(0.96); }
+
+    .note {
+      Margin-top: 0.9rem;
+      Font-size: 0.8rem;
+      Color: rgba(255, 255, 255, 0.75);
+    }
+
+    /* Gift Popup Modal */
+    .overlay {
+      Position: fixed;
+      Inset: 0;
+      Background: rgba(0, 0, 0, 0.65);
+      Display: flex;
+      Align-items: center;
+      Justify-content: center;
+      z-index: 10;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .overlay.show {
+      Opacity: 1;
+      Pointer-events: auto;
+    }
+
+    .popup {
+      Background: #fff;
+      Color: #1b263b;
+      Border-radius: 20px;
+      Padding: 2rem 1.75rem;
+      Text-align: center;
+      Max-width: 300px;
+      Width: 90%;
+      Transform: scale(0.7);
+      Transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      Box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+
+    .overlay.show .popup { transform: scale(1); }
+
+    .gift-emoji {
+      Font-size: 4.5rem;
+      Line-height: 1.1;
+      Margin-bottom: 0.5rem;
+      Animation: bounce 0.6s ease;
+    }
+
+    @keyframes bounce {
+      0% { transform: scale(0.5) rotate(-10deg); }
+      60% { transform: scale(1.15) rotate(8deg); }
+      100% { transform: scale(1) rotate(0); }
+    }
+
+    .close-btn {
+      Margin-top: 1.1rem;
+      Padding: 0.6rem 1.4rem;
+      Border: none;
+      Border-radius: 8px;
+      Background: #1b4332;
+      Color: #fff;
+      Font-weight: 600;
+      Cursor: pointer;
+    }
+
+    /* Falling snowflakes */
+    .snow {
+      Position: fixed;
+      Top: -20px;
+      Color: rgba(255, 255, 255, 0.75);
+      User-select: none;
+      Pointer-events: none;
+      Animation: fall linear infinite;
+      z-index: 1;
+    }
+
+    @keyframes fall {
+      To { transform: translateY(110vh); }
+    }
+  </style>
+</head>
+<body>
+  <div class=”scene” aria-hidden=”true”>
+    <div class=”tree”>
+      <div class=”star”>⭐</div>
+      <div class=”tier tier1”></div>
+      <div class=”tier tier2”></div>
+      <div class=”tier tier3”></div>
+      <div class=”trunk”></div>
+    </div>
+  </div>
+
+  <main class=”card”>
+    <h1>Merry Christmas</h1>
+    <p>Tap the button to open a gift box!</p>
+
+    <div class=”count-box”>
+      Total Taps Recorded
+      <span class=”count-number” id=”tapCount”>0</span>
+    </div>
+
+    <button class=”gift-btn” id=”openGiftBtn” type=”button”>
+      Tap for a Gift Box
+    </button>
+
+    <p class=”note”>Saved locally in your browser (localStorage).</p>
+  </main>
+
+  <div class=”overlay” id=”giftOverlay” role=”dialog” aria-modal=”true”>
+    <div class=”popup”>
+      <div class=”gift-emoji”>🎁</div>
+      <h2>Surprise Gift!</h2>
+      <p id=”popupText”>You tapped the button 1 time.</p>
+      <button class=”close-btn” id=”closeGiftBtn” type=”button”>Close</button>
+    </div>
+  </div>
+
+  <script>
+    Const STORAGE_KEY = “christmas_gift_taps”;
+    Const tapCountEl = document.getElementById(“tapCount”);
+    Const openGiftBtn = document.getElementById(“openGiftBtn”);
+    Const closeGiftBtn = document.getElementById(“closeGiftBtn”);
+    Const giftOverlay = document.getElementById(“giftOverlay”);
+    Const popupText = document.getElementById(“popupText”);
+
+    // Load saved count (acts as a local database in your browser)
+    Let count = Number(localStorage.getItem(STORAGE_KEY)) || 0;
+    tapCountEl.textContent = count;
+
+    openGiftBtn.addEventListener(“click”, () => {
+      count += 1;
+      localStorage.setItem(STORAGE_KEY, count);
+      tapCountEl.textContent = count;
+      popupText.textContent = `You have tapped ${count} ${count === 1 ? “time” : “times”}!`;
+      giftOverlay.classList.add(“show”);
+    });
+
+    closeGiftBtn.addEventListener(“click”, () => {
+      giftOverlay.classList.remove(“show”);
+    });
+
+    giftOverlay.addEventListener(“click”, (e) => {
+      if (e.target === giftOverlay) {
+        giftOverlay.classList.remove(“show”);
+      }
+    });
+
+    // Generate simple falling snow
+    For (let i = 0; i < 24; i++) {
+      Const flake = document.createElement(“div”);
+      Flake.className = “snow”;
+      Flake.textContent = “❄”;
+      Flake.style.left = Math.random() * 100 + “vw”;
+      Flake.style.fontSize = (Math.random() * 12 + 8) + “px”;
+      Flake.style.animationDuration = (Math.random() * 5 + 5) + “s”;
+      Flake.style.animationDelay = (Math.random() * 5) + “s”;
+      Document.body.appendChild(flake);
+    }
+  </script>
+</body>
+</html>
+
+
